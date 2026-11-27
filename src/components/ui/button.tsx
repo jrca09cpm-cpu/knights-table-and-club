@@ -9,6 +9,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        gold: "gold-button hover:brightness-110",
+        goldOutline: "gold-outline hover:bg-accent",
+        circle: "icon-button hover:bg-secondary",
+        avatar: "avatar-button hover:bg-accent",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

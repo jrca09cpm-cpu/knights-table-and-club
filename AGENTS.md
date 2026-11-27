@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep example data in `src/data` and asynchronous reads/mutations in `src/lib/api.ts` so a future Cloud connection replaces the data boundary rather than UI components.
+- Use TanStack file routes and Query for page navigation and shared example state; the template router remains authoritative.
+- Example state is in-memory only, and the demo admin role is not authentication or production authorization.
+- Define presentation styles and colors in the global design system, with shared controls using shadcn variants.
