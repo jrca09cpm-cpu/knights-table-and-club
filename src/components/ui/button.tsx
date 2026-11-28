@@ -9,6 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        service: "service-control",
         gold: "gold-button hover:brightness-110",
         goldOutline: "gold-outline hover:bg-accent",
         circle: "icon-button hover:bg-secondary",
