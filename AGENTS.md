@@ -32,5 +32,6 @@ use the editor.
 ## Application architecture
 - Keep example data in `src/data` and asynchronous reads/mutations in `src/lib/api.ts` so a future Cloud connection replaces the data boundary rather than UI components.
 - Use TanStack file routes and Query for page navigation and shared example state; the template router remains authoritative.
-- Example state is in-memory only, and the demo admin role is not authentication or production authorization.
+- Example state is in-memory only; the sample admin panel is public demo UI, not authentication or production authorization.
+- Keep weekly schedule editing in its own component so per-barber availability stays separate from general studio settings.
 - Define presentation styles and colors in the global design system, with shared controls using shadcn variants.
