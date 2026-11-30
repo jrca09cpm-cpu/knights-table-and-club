@@ -1,13 +1,16 @@
+import { useDashboard } from "@/hooks/use-dashboard";
+import { useStudioActions } from "@/lib/api";
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Instagram, Music2, CalendarDays, Heart, Star } from "lucide-react";
-import { dashboardQuery, likePost, submitReview } from "@/lib/api";
+
 import { Page, Badge, Stars, SectionHeading, Modal } from "./knights-ui";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
 export function KnightsPage() {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
+  const { likePost, submitReview } = useStudioActions(data);
   const qc = useQueryClient();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [postId, setPostId] = useState("");
@@ -126,12 +129,10 @@ export function KnightsPage() {
             <Button
               variant="circle"
               size="sm"
-              className={`absolute right-3 top-3 bg-overlay !h-7 text-[10px] ${liked.includes(p.id) ? "text-primary" : ""}`}
-              disabled={liked.includes(p.id)}
+              className={`absolute right-3 top-3 bg-overlay !h-7 text-[10px] ${(liked.includes(p.id) || data.likedPosts.includes(p.id)) ? "text-primary" : ""}`}
+              disabled={(liked.includes(p.id) || data.likedPosts.includes(p.id))}
               onClick={async () => {
-                await likePost(p.id);
-                setLiked([...liked, p.id]);
-                await qc.invalidateQueries({ queryKey: ["dashboard"] });
+                try { await likePost(p.id); setLiked([...liked, p.id]); await qc.invalidateQueries({ queryKey: ["dashboard"] }); } catch { toast.error("Inicia sesión para dar me gusta"); }
               }}
               aria-label={`Me gusta ${p.title}`}
             >

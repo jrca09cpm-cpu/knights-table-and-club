@@ -1,5 +1,7 @@
+import { useDashboard } from "@/hooks/use-dashboard";
+import { useStudioActions } from "@/lib/api";
 import { useState, type ReactNode } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   CalendarDays,
@@ -20,15 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  dashboardQuery,
   money,
-  saveItem,
-  deleteItem,
-  setAppointmentStatus,
-  updateSettings,
-  addBlock,
-  removeBlock,
-  addPost,
 } from "@/lib/api";
 import type { Service, Barber, Product } from "@/data/catalog";
 import { Page, Badge, SectionHeading, Modal } from "./knights-ui";
@@ -87,7 +81,8 @@ export function AdminPage({
   search: AdminSearch;
   onSearch: (s: AdminSearch) => void;
 }) {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
+  const { saveItem, deleteItem, setAppointmentStatus, updateSettings, addBlock, removeBlock, addPost } = useStudioActions(data);
   const qc = useQueryClient();
   const tab = search.tab ?? "resumen";
   const [edit, setEdit] = useState<Service | Barber | Product | null>(null);
@@ -145,7 +140,7 @@ export function AdminPage({
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div>
                 <h3 className="font-bold text-sm">
-                  {data.services.find((s) => s.id === a.serviceId)?.name} · {data.profile.name}
+                  {data.services.find((s) => s.id === a.serviceId)?.name} · {data.clients.find((c) => c.id === a.userId)?.name ?? "Cliente"}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-2">
                   {a.date} · {a.time} · {data.barbers.find((b) => b.id === a.barberId)?.name}
@@ -198,7 +193,7 @@ export function AdminPage({
           </Link>
         </Button>
         <div>
-          <Badge>PANEL DE EJEMPLO</Badge>
+          <Badge>PANEL DEL ESTUDIO</Badge>
           <h1 className="text-3xl font-extrabold mt-2">El estudio, en tus manos.</h1>
         </div>
       </div>
@@ -244,7 +239,7 @@ export function AdminPage({
                     ),
                     icon: TrendingUp,
                   },
-                  { title: "CLIENTES NUEVOS", value: 1, icon: Users },
+                  { title: "CLIENTES NUEVOS", value: data.clients.length, icon: Users },
                 ].map((s) => (
                   <div className="bento stat" key={s.title}>
                     <s.icon />
@@ -451,7 +446,7 @@ export function AdminPage({
                       variant="circle"
                       size="icon"
                       aria-label="Eliminar bloqueo"
-                      onClick={() => handle(() => removeBlock(i))}
+                      onClick={() => handle(() => removeBlock(b.id))}
                     >
                       <Trash2 />
                     </Button>
@@ -613,7 +608,7 @@ export function AdminPage({
           ) : tab === "clientes" ? (
             <div className="bento p-5">
               <div className="grid gap-4">
-                <h3 className="font-bold">{data.profile.name}</h3>
+                <h3 className="font-bold">{data.clients.find((c) => c.id === a.userId)?.name ?? "Cliente"}</h3>
                 <p className="text-xs text-muted-foreground">{data.profile.email}</p>
                 <div className="grid sm:grid-cols-2 gap-3 text-xs">
                   <p>Teléfono: {data.profile.phone || "Sin registrar"}</p>

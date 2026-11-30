@@ -1,12 +1,16 @@
+import { Link } from "@tanstack/react-router";
+import { useDashboard } from "@/hooks/use-dashboard";
+import { useStudioActions } from "@/lib/api";
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { dashboardQuery, money, reserveProduct } from "@/lib/api";
+import { money } from "@/lib/api";
 import { Page, Badge, Modal } from "./knights-ui";
 import { Button } from "./ui/button";
 export function ProductsPage() {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
+  const { reserveProduct } = useStudioActions(data);
   const qc = useQueryClient();
   const [id, setId] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -119,7 +123,7 @@ export function ProductsPage() {
               <span>Total</span>
               <span className="text-primary">{money((product?.price ?? 0) * quantity)}</span>
             </div>
-            <Button
+            {!data.profile.signedIn ? <Button variant="gold" asChild><Link to="/auth" search={{ redirect: "/productos" }}>Inicia sesión para apartar</Link></Button> : <Button
               variant="gold"
               disabled={busy}
               onClick={async () => {
@@ -138,7 +142,7 @@ export function ProductsPage() {
             >
               <ShoppingBag />
               {busy ? "Apartando…" : "Confirmar apartado"}
-            </Button>
+            </Button>}
           </>
         )}
       </Modal>

@@ -1,5 +1,7 @@
+import { useDashboard } from "@/hooks/use-dashboard";
+import { useStudioActions } from "@/lib/api";
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
@@ -17,17 +19,15 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  dashboardQuery,
-  updateProfile,
   canChangeAppointment,
-  setAppointmentStatus,
   money,
 } from "@/lib/api";
 import { Page, Badge, StampRow, SectionHeading, Modal } from "./knights-ui";
 import { Button } from "./ui/button";
 import { Switch } from "./ui/switch";
 export function AccountPage() {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
+  const { updateProfile, setAppointmentStatus } = useStudioActions(data);
   const qc = useQueryClient();
   const [edit, setEdit] = useState(false);
   const [cancel, setCancel] = useState("");

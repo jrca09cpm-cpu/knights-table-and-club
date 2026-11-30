@@ -1,6 +1,8 @@
+import { useDashboard } from "@/hooks/use-dashboard";
+import { useStudioActions } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   Star,
@@ -18,12 +20,9 @@ import {
 } from "lucide-react";
 import { images } from "@/data/catalog";
 import {
-  dashboardQuery,
   studioStatus,
   money,
   availableTimes,
-  bookAppointment,
-  rescheduleAppointment,
 } from "@/lib/api";
 import { Badge, SectionHeading, StampRow, Stars, Page } from "./knights-ui";
 import { Button } from "./ui/button";
@@ -41,7 +40,8 @@ export function Booking({
   search: BookingSearch;
   onSearch: (s: BookingSearch) => void;
 }) {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
+  const { bookAppointment, rescheduleAppointment } = useStudioActions(data);
   const qc = useQueryClient();
   const reduced = useReducedMotion();
   const [now, setNow] = useState(() => new Date());
@@ -85,7 +85,7 @@ export function Booking({
     };
   });
   const selectedDate = date || days[0]?.value || "";
-  const times = service ? availableTimes(service, search.barber ?? "any", selectedDate, now) : [];
+  const times = service ? availableTimes(service, search.barber ?? "any", selectedDate, data, now) : [];
   async function confirm() {
     if (!service || !time) return;
     setPending(true);
@@ -420,7 +420,7 @@ export function Booking({
                       {money(service?.price ?? 0)}
                     </strong>
                   </div>
-                  <Button
+                  {!data.profile.signedIn ? <Button variant="gold" className="w-full mt-6" asChild><Link to="/auth" search={{ redirect: `/?service=${service?.id ?? ""}&barber=${search.barber ?? "any"}&step=3` }}>Inicia sesión para reservar</Link></Button> : <Button
                     variant="gold"
                     className="w-full mt-6"
                     size="lg"
@@ -429,7 +429,7 @@ export function Booking({
                   >
                     {pending ? "Confirmando…" : "Confirmar cita"}
                     <ArrowUpRight />
-                  </Button>
+                  </Button>}
                   <p className="text-[10px] leading-relaxed text-muted-foreground text-center mt-4">
                     Puedes cancelar o reprogramar hasta 2 horas antes de tu cita.
                   </p>

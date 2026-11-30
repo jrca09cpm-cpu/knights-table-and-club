@@ -1,11 +1,14 @@
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useDashboard } from "@/hooks/use-dashboard";
+import { useStudioActions } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { weekDays } from "@/data/catalog";
-import { dashboardQuery, saveWeeklyHours } from "@/lib/api";
+
 import { Button } from "./ui/button";
 export function WeeklySchedule() {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
+  const { saveWeeklyHours } = useStudioActions(data);
   const qc = useQueryClient();
   const [barber, setBarber] = useState(data.barbers[0]?.id ?? "");
   return (

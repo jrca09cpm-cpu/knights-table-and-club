@@ -16,6 +16,7 @@ import { SiteHeader, SiteFooter } from "@/components/knights-ui";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Suspense } from "react";
+import { AuthProvider } from "@/components/auth-provider";
 
 function NotFoundComponent() {
   return (
@@ -125,12 +126,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthProvider>
       <Suspense fallback={<div className="h-19 border-b border-border" />}>
         <SiteHeader />
       </Suspense>
       <Outlet />
       <SiteFooter />
       <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
