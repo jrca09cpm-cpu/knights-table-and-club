@@ -5,4 +5,9 @@
 - [x] Panel de administración con edición de datos de ejemplo.
 - [x] Pruebas de reglas y revisión en escritorio y celular.
 
-La autenticación real y la protección de administrador requieren la conexión futura solicitada; este panel solo maneja datos de ejemplo.
+## Conexión con Supabase
+- [ ] Guardar catálogo, horarios y bloqueos con acceso público de lectura y edición de administrador.
+- [ ] Registro, acceso, recuperación de contraseña y perfiles de clientes con sellos VIP.
+- [ ] Reservas y apartados persistentes con disponibilidad y cambios seguros.
+- [ ] Proteger panel y datos privados; asignar administrador a jersasf@gmail.com tras confirmar su cuenta.
+- [ ] Verificar permisos, persistencia y flujos con pruebas y navegador.
