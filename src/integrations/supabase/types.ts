@@ -28,6 +28,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           barber_id: string
           created_at?: string
@@ -81,19 +82,20 @@ export type Database = {
       barbers: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -108,6 +110,7 @@ export type Database = {
           time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barber_id: string
           created_at?: string
@@ -141,6 +144,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -173,19 +177,20 @@ export type Database = {
       posts: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -194,19 +199,20 @@ export type Database = {
       products: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -215,15 +221,16 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           email: string
           id: string
           stamps: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           email?: string
           id: string
           stamps?: number
@@ -231,7 +238,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           email?: string
           id?: string
           stamps?: number
@@ -248,6 +255,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -289,6 +297,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           created_at?: string
@@ -336,6 +345,7 @@ export type Database = {
           text: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -357,19 +367,20 @@ export type Database = {
       services: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -378,19 +389,20 @@ export type Database = {
       studio_settings: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id?: number
           updated_at?: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: number
           updated_at?: string
         }
@@ -404,6 +416,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -430,6 +443,7 @@ export type Database = {
           open: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barber_id: string
           close?: number
@@ -504,7 +518,7 @@ export type Database = {
       }
       like_knight_post: { Args: { _post: string }; Returns: undefined }
       public_busy_slots: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           barber_id: string
           date: string
