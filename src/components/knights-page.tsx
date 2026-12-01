@@ -19,7 +19,10 @@ export function KnightsPage() {
   const [rating, setRating] = useState(5);
   const [reviewOpen, setReviewOpen] = useState(false);
   const eligible = data.appointments.filter(
-    (a) => a.status === "completada" && !data.ratedAppointments.includes(a.id),
+    (a) =>
+      a.userId === data.profile.id &&
+      a.status === "completada" &&
+      !data.ratedAppointments.includes(a.id),
   );
   return (
     <Page>
@@ -129,10 +132,16 @@ export function KnightsPage() {
             <Button
               variant="circle"
               size="sm"
-              className={`absolute right-3 top-3 bg-overlay !h-7 text-[10px] ${(liked.includes(p.id) || data.likedPosts.includes(p.id)) ? "text-primary" : ""}`}
-              disabled={(liked.includes(p.id) || data.likedPosts.includes(p.id))}
+              className={`absolute right-3 top-3 bg-overlay !h-7 text-[10px] ${liked.includes(p.id) || data.likedPosts.includes(p.id) ? "text-primary" : ""}`}
+              disabled={liked.includes(p.id) || data.likedPosts.includes(p.id)}
               onClick={async () => {
-                try { await likePost(p.id); setLiked([...liked, p.id]); await qc.invalidateQueries({ queryKey: ["dashboard"] }); } catch { toast.error("Inicia sesión para dar me gusta"); }
+                try {
+                  await likePost(p.id);
+                  setLiked([...liked, p.id]);
+                  await qc.invalidateQueries({ queryKey: ["dashboard"] });
+                } catch {
+                  toast.error("Inicia sesión para dar me gusta");
+                }
               }}
               aria-label={`Me gusta ${p.title}`}
             >

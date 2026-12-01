@@ -127,12 +127,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-      <Suspense fallback={<div className="h-19 border-b border-border" />}>
-        <SiteHeader />
-      </Suspense>
-      <Outlet />
-      <SiteFooter />
-      <Toaster />
+        <Suspense fallback={<div className="h-19 border-b border-border" />}>
+          <SiteHeader />
+        </Suspense>
+        <Outlet />
+        <SiteFooter />
+        <Toaster />
       </AuthProvider>
     </QueryClientProvider>
   );

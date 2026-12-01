@@ -1,8 +1,9 @@
+import { signOut } from "./auth-provider";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useStudioActions } from "@/lib/api";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
   Pencil,
@@ -18,45 +19,32 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  canChangeAppointment,
-  money,
-} from "@/lib/api";
+import { canChangeAppointment, money } from "@/lib/api";
 import { Page, Badge, StampRow, SectionHeading, Modal } from "./knights-ui";
 import { Button } from "./ui/button";
 import { Switch } from "./ui/switch";
 export function AccountPage() {
-  const { data } = useDashboard();
+  const { data, pending } = useDashboard();
+  const navigate = useNavigate();
   const { updateProfile, setAppointmentStatus } = useStudioActions(data);
   const qc = useQueryClient();
   const [edit, setEdit] = useState(false);
   const [cancel, setCancel] = useState("");
   const profile = data.profile;
   const stamps = profile.stamps % data.settings.vipGoal;
-  const upcoming = data.appointments.filter((a) => a.status === "confirmada");
-  const history = data.appointments.filter((a) => a.status !== "confirmada");
+  const upcoming = data.appointments.filter(
+    (a) => a.userId === profile.id && a.status === "confirmada",
+  );
+  const history = data.appointments.filter(
+    (a) => a.userId === profile.id && a.status !== "confirmada",
+  );
   async function refresh() {
     await qc.invalidateQueries({ queryKey: ["dashboard"] });
   }
-  if (!profile.signedIn)
+  if (pending || !profile.signedIn)
     return (
       <Page>
-        <div className="bento p-10 text-center">
-          <Badge>CLUB VIP</Badge>
-          <h1 className="page-title">Tu lugar entre los Knights</h1>
-          <p className="page-description mx-auto">
-            Cada visita cuenta. Reserva tu silla y empieza a juntar sellos.
-          </p>
-          <Button
-            variant="gold"
-            onClick={async () => {
-              await updateProfile({ signedIn: true });
-              await refresh();
-            }}
-          >
-            Entrar como cliente de ejemplo
-          </Button>
-        </div>
+        <p className="text-muted-foreground py-10">Cargando tu cuenta…</p>
       </Page>
     );
   return (
@@ -282,18 +270,24 @@ export function AccountPage() {
         </div>
       </div>
       <div className="flex justify-between mt-7">
-        <Button variant="outline" asChild>
-          <Link to="/admin">
-            <LayoutDashboard />
-            Panel de ejemplo
-          </Link>
-        </Button>
+        {data.isAdmin && (
+          <Button variant="outline" asChild>
+            <Link to="/admin">
+              <LayoutDashboard />
+              Panel del estudio
+            </Link>
+          </Button>
+        )}
         <Button
           variant="ghost"
           className="text-muted-foreground"
           onClick={async () => {
-            await updateProfile({ signedIn: false });
-            await refresh();
+            try {
+              await signOut(qc);
+              await navigate({ to: "/auth", search: { redirect: "/mi-cuenta" }, replace: true });
+            } catch {
+              toast.error("No se pudo cerrar sesión");
+            }
           }}
         >
           <LogOut />

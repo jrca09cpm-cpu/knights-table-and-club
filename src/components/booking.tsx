@@ -19,11 +19,7 @@ import {
   Crown,
 } from "lucide-react";
 import { images } from "@/data/catalog";
-import {
-  studioStatus,
-  money,
-  availableTimes,
-} from "@/lib/api";
+import { studioStatus, money, availableTimes } from "@/lib/api";
 import { Badge, SectionHeading, StampRow, Stars, Page } from "./knights-ui";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
@@ -85,7 +81,9 @@ export function Booking({
     };
   });
   const selectedDate = date || days[0]?.value || "";
-  const times = service ? availableTimes(service, search.barber ?? "any", selectedDate, data, now) : [];
+  const times = service
+    ? availableTimes(service, search.barber ?? "any", selectedDate, data, now)
+    : [];
   async function confirm() {
     if (!service || !time) return;
     setPending(true);
@@ -420,16 +418,29 @@ export function Booking({
                       {money(service?.price ?? 0)}
                     </strong>
                   </div>
-                  {!data.profile.signedIn ? <Button variant="gold" className="w-full mt-6" asChild><Link to="/auth" search={{ redirect: `/?service=${service?.id ?? ""}&barber=${search.barber ?? "any"}&step=3` }}>Inicia sesión para reservar</Link></Button> : <Button
-                    variant="gold"
-                    className="w-full mt-6"
-                    size="lg"
-                    disabled={!time || pending}
-                    onClick={confirm}
-                  >
-                    {pending ? "Confirmando…" : "Confirmar cita"}
-                    <ArrowUpRight />
-                  </Button>}
+                  {!data.profile.signedIn ? (
+                    <Button variant="gold" className="w-full mt-6" asChild>
+                      <Link
+                        to="/auth"
+                        search={{
+                          redirect: `/?service=${service?.id ?? ""}&barber=${search.barber ?? "any"}&step=3`,
+                        }}
+                      >
+                        Inicia sesión para reservar
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="gold"
+                      className="w-full mt-6"
+                      size="lg"
+                      disabled={!time || pending}
+                      onClick={confirm}
+                    >
+                      {pending ? "Confirmando…" : "Confirmar cita"}
+                      <ArrowUpRight />
+                    </Button>
+                  )}
                   <p className="text-[10px] leading-relaxed text-muted-foreground text-center mt-4">
                     Puedes cancelar o reprogramar hasta 2 horas antes de tu cita.
                   </p>

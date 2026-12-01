@@ -13,9 +13,9 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { dashboardQuery, money } from "@/lib/api";
+import { money } from "@/lib/api";
+import { useDashboard } from "@/hooks/use-dashboard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 export function Page({ children }: { children: ReactNode }) {
@@ -127,7 +127,7 @@ const nav = [
   { to: "/mi-cuenta" as const, label: "Mi cuenta", icon: UserRound },
 ];
 export function SiteHeader() {
-  const { data } = useSuspenseQuery(dashboardQuery());
+  const { data } = useDashboard();
   const [notifications, setNotifications] = useState(false);
   const [contact, setContact] = useState(false);
   return (
@@ -162,14 +162,19 @@ export function SiteHeader() {
               <Bell />
               <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />
             </Button>
-            <Button variant="goldOutline" size="sm" asChild className="hidden lg:inline-flex">
-              <Link to="/admin">
-                <LayoutDashboard />
-                Panel
-              </Link>
-            </Button>
+            {data.isAdmin && (
+              <Button variant="goldOutline" size="sm" asChild className="hidden lg:inline-flex">
+                <Link to="/admin">
+                  <LayoutDashboard />
+                  Panel
+                </Link>
+              </Button>
+            )}
             <Button variant="avatar" size="icon" asChild>
-              <Link to="/mi-cuenta" aria-label="Mi cuenta">
+              <Link
+                to={data.profile.signedIn ? "/mi-cuenta" : "/auth"}
+                aria-label={data.profile.signedIn ? "Mi cuenta" : "Iniciar sesión"}
+              >
                 {data.profile.signedIn ? data.profile.name.charAt(0) : <UserRound />}
               </Link>
             </Button>

@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountPage } from "@/components/account-page";
-import { dashboardQuery } from "@/lib/api";
-export const Route = createFileRoute("/mi-cuenta")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(dashboardQuery()),
+import { dashboardQuery, privateDashboardQuery } from "@/lib/api";
+export const Route = createFileRoute("/_authenticated/mi-cuenta")({
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(dashboardQuery()),
+      context.queryClient.ensureQueryData(privateDashboardQuery()),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: "Mi cuenta y Club VIP | The Knights" },

@@ -1,21 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { checkAdminAccess } from "@/lib/studio.functions";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AdminPage, type AdminSearch } from "@/components/admin-page";
-import { dashboardQuery } from "@/lib/api";
-export const Route = createFileRoute("/admin")({
+import { dashboardQuery, privateDashboardQuery } from "@/lib/api";
+export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: (s: Record<string, unknown>): AdminSearch => ({
     ...(typeof s["tab"] === "string" ? { tab: s["tab"] } : {}),
     ...(typeof s["period"] === "string" ? { period: s["period"] } : {}),
     ...(typeof s["start"] === "string" ? { start: s["start"] } : {}),
     ...(typeof s["end"] === "string" ? { end: s["end"] } : {}),
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(dashboardQuery()),
+  beforeLoad: async () => {
+    if (!(await checkAdminAccess())) throw redirect({ to: "/unauthorized" });
+  },
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(dashboardQuery()),
+      context.queryClient.ensureQueryData(privateDashboardQuery()),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: "Panel del estudio | The Knights" },
       {
         name: "description",
         content:
-          "Panel de ejemplo de The Knights: agenda, servicios, Knights, productos y promociones del Club VIP.",
+          "Panel de administración de The Knights: agenda, servicios, Knights, productos y promociones del Club VIP.",
       },
       { property: "og:title", content: "Panel del estudio | The Knights" },
       {

@@ -21,9 +21,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  money,
-} from "@/lib/api";
+import { money } from "@/lib/api";
 import type { Service, Barber, Product } from "@/data/catalog";
 import { Page, Badge, SectionHeading, Modal } from "./knights-ui";
 import { Button } from "./ui/button";
@@ -82,7 +80,15 @@ export function AdminPage({
   onSearch: (s: AdminSearch) => void;
 }) {
   const { data } = useDashboard();
-  const { saveItem, deleteItem, setAppointmentStatus, updateSettings, addBlock, removeBlock, addPost } = useStudioActions(data);
+  const {
+    saveItem,
+    deleteItem,
+    setAppointmentStatus,
+    updateSettings,
+    addBlock,
+    removeBlock,
+    addPost,
+  } = useStudioActions(data);
   const qc = useQueryClient();
   const tab = search.tab ?? "resumen";
   const [edit, setEdit] = useState<Service | Barber | Product | null>(null);
@@ -95,10 +101,7 @@ export function AdminPage({
   );
   const todayAppointments = data.appointments.filter((a) => a.date === today);
   const complete = data.appointments.filter((a) => a.status === "completada");
-  const income = complete.reduce(
-    (n, a) => n + (data.services.find((s) => s.id === a.serviceId)?.price ?? 0),
-    0,
-  );
+  const income = complete.reduce((n, a) => n + a.price, 0);
   const kind = tab === "services" ? "services" : tab === "barbers" ? "barbers" : "products";
   const catalog = data[kind];
   async function refresh() {
@@ -127,10 +130,7 @@ export function AdminPage({
     return date >= past.toISOString().slice(0, 10) && date <= today;
   }
   const filtered = complete.filter((a) => filterDate(a.date));
-  const filteredIncome = filtered.reduce(
-    (n, a) => n + (data.services.find((s) => s.id === a.serviceId)?.price ?? 0),
-    0,
-  );
+  const filteredIncome = filtered.reduce((n, a) => n + a.price, 0);
   function AppointmentRows({ onlyToday = false }: { onlyToday?: boolean }) {
     const rows = onlyToday ? todayAppointments : data.appointments;
     return rows.length ? (
@@ -140,7 +140,8 @@ export function AdminPage({
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div>
                 <h3 className="font-bold text-sm">
-                  {data.services.find((s) => s.id === a.serviceId)?.name} · {data.clients.find((c) => c.id === a.userId)?.name ?? "Cliente"}
+                  {data.services.find((s) => s.id === a.serviceId)?.name} ·{" "}
+                  {data.clients.find((c) => c.id === a.userId)?.name ?? "Cliente"}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-2">
                   {a.date} · {a.time} · {data.barbers.find((b) => b.id === a.barberId)?.name}
@@ -231,11 +232,7 @@ export function AdminPage({
                           d.setDate(d.getDate() - 7);
                           return a.date >= d.toISOString().slice(0, 10);
                         })
-                        .reduce(
-                          (n, a) =>
-                            n + (data.services.find((s) => s.id === a.serviceId)?.price ?? 0),
-                          0,
-                        ),
+                        .reduce((n, a) => n + a.price, 0),
                     ),
                     icon: TrendingUp,
                   },
@@ -318,11 +315,7 @@ export function AdminPage({
                       {money(
                         filtered
                           .filter((a) => a.barberId === b.id)
-                          .reduce(
-                            (n, a) =>
-                              n + (data.services.find((s) => s.id === a.serviceId)?.price ?? 0),
-                            0,
-                          ),
+                          .reduce((n, a) => n + a.price, 0),
                       )}
                     </span>
                   </div>
@@ -338,7 +331,11 @@ export function AdminPage({
                     <span>{s.name}</span>
                     <span className="text-primary">
                       {filtered.filter((a) => a.serviceId === s.id).length} cortes ·{" "}
-                      {money(filtered.filter((a) => a.serviceId === s.id).length * s.price)}
+                      {money(
+                        filtered
+                          .filter((a) => a.serviceId === s.id)
+                          .reduce((sum, a) => sum + a.price, 0),
+                      )}
                     </span>
                   </div>
                 ))}
@@ -606,17 +603,17 @@ export function AdminPage({
               </Button>
             </form>
           ) : tab === "clientes" ? (
-            <div className="bento p-5">
-              <div className="grid gap-4">
-                <h3 className="font-bold">{data.clients.find((c) => c.id === a.userId)?.name ?? "Cliente"}</h3>
-                <p className="text-xs text-muted-foreground">{data.profile.email}</p>
-                <div className="grid sm:grid-cols-2 gap-3 text-xs">
-                  <p>Teléfono: {data.profile.phone || "Sin registrar"}</p>
-                  <p>Cumpleaños: {data.profile.birthday || "Sin registrar"}</p>
-                  <p>Cortes: {complete.length}</p>
-                  <p>Última visita: {complete.at(-1)?.date ?? "Sin visitas"}</p>
+            <div className="grid gap-3">
+              {data.clients.map((client) => (
+                <div key={client.id} className="bento p-5">
+                  <h3 className="font-bold">{client.name}</h3>
+                  <p className="text-xs text-muted-foreground mt-2">{client.email}</p>
+                  <p className="text-xs mt-3">
+                    Teléfono: {client.phone || "Sin registrar"} · Cumpleaños:{" "}
+                    {client.birthday || "Sin registrar"} · Sellos: {client.stamps}
+                  </p>
                 </div>
-              </div>
+              ))}
             </div>
           ) : null}
         </section>

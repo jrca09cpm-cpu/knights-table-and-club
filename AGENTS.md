@@ -30,8 +30,12 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Keep example data in `src/data` and asynchronous reads/mutations in `src/lib/api.ts` so a future Cloud connection replaces the data boundary rather than UI components.
-- Use TanStack file routes and Query for page navigation and shared example state; the template router remains authoritative.
-- Example state is in-memory only; the sample admin panel is public demo UI, not authentication or production authorization.
+- Keep catalog fixtures in `src/data`, client query/action adapters in `src/lib/api.ts`, and Supabase operations in `src/lib/studio.functions.ts` so UI components do not own persistence.
+- Use TanStack file routes and Query for page navigation and cached Supabase data; the template router remains authoritative.
+- Keep account/admin routes under the client-only authenticated layout, validate admin roles server-side, and use one root auth subscriber with private-query cache teardown to prevent cross-account leakage.
 - Keep weekly schedule editing in its own component so per-barber availability stays separate from general studio settings.
 - Define presentation styles and colors in the global design system, with shared controls using shadcn variants.
+
+- Keep public catalog presentation in validated JSON documents and transactional booking/inventory/review rules in SQL RPCs; roles and protected customer data use separate RLS tables.
+- Public availability returns only barber, date, time and duration; never return customer identifiers from public queries.
+- Catalog media is validated before persistence; public Storage buckets are unavailable on this connection, so uploaded media remains in catalog documents until a private-storage delivery flow is added.

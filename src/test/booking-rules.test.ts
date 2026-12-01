@@ -1,16 +1,21 @@
 import { describe, it, expect } from "vitest";
-import { services, initialSettings } from "@/data/catalog";
+import { services, barbers, initialSettings, weeklyHours } from "@/data/catalog";
 import {
   canChangeAppointment,
   studioStatus,
   availableTimes,
-  bookAppointment,
-  getDashboard,
-  setAppointmentStatus,
-  rescheduleAppointment,
-  saveWeeklyHours,
-  submitReview,
-} from "@/lib/api";
+  type Availability,
+  profileDataSchema,
+  settingsSchema,
+} from "@/lib/knights-model";
+import { safeDestination } from "@/lib/auth-navigation";
+const availability = (): Availability => ({
+  barbers,
+  settings: initialSettings,
+  weeklyHours,
+  blocks: [],
+  busySlots: [],
+});
 describe("Reglas de The Knights", () => {
   it.each([
     ["vip", 350, 80],
@@ -20,9 +25,9 @@ describe("Reglas de The Knights", () => {
     ["brows", 90, 15],
     ["kid", 180, 30],
   ])("respeta precio y duración de %s", (id, price, duration) => {
-    const service = services.find((s) => s.id === id);
-    expect(service?.price).toBe(price);
-    expect(service?.duration).toBe(duration);
+    const s = services.find((s) => s.id === id);
+    expect(s?.price).toBe(price);
+    expect(s?.duration).toBe(duration);
   });
   it("permite cambiar hasta dos horas antes y no después", () => {
     expect(canChangeAppointment("2026-11-28", "12:00", new Date("2026-11-28T10:00:00-06:00"))).toBe(
@@ -41,45 +46,48 @@ describe("Reglas de The Knights", () => {
   it("el corte gratis requiere ocho sellos", () => {
     expect(initialSettings.vipGoal).toBe(8);
   });
-  it("no muestra horas ocupadas ni permite que una cita termine después de las 20", async () => {
-    const vip = services.find((s) => s.id === "vip");
-    if (!vip) throw Error("Servicio VIP faltante");
-    const date = "2099-11-28";
-    expect(availableTimes(vip, "mateo", date)).toContain("18:30");
-    expect(availableTimes(vip, "mateo", date)).not.toContain("19:00");
-    const appointment = await bookAppointment("vip", "mateo", date, "10:00");
-    expect(availableTimes(vip, "mateo", date)).not.toContain("10:00");
-    expect(availableTimes(vip, "mateo", date)).not.toContain("11:00");
-    expect(availableTimes(vip, "diego", date)).toContain("10:00");
-    await setAppointmentStatus(appointment.id, "completada", true);
-    const after = await getDashboard();
-    expect(after.profile.stamps).toBe(1);
-    await setAppointmentStatus(appointment.id, "completada", true);
-    expect((await getDashboard()).profile.stamps).toBe(1);
+  it("no muestra horas ocupadas ni permite terminar después del cierre", () => {
+    const s = services.find((s) => s.id === "vip");
+    if (!s) throw Error("Falta servicio");
+    const data = availability();
+    expect(availableTimes(s, "mateo", "2099-11-28", data)).toContain("18:30");
+    expect(availableTimes(s, "mateo", "2099-11-28", data)).not.toContain("19:00");
+    data.busySlots.push({ barberId: "mateo", date: "2099-11-28", time: "10:00", duration: 80 });
+    expect(availableTimes(s, "mateo", "2099-11-28", data)).not.toContain("11:00");
+    expect(availableTimes(s, "diego", "2099-11-28", data)).toContain("10:00");
   });
-  it("reprograma una cita y deja solo una reserva activa", async () => {
-    const a = await bookAppointment("classic", "diego", "2099-12-01", "10:00");
-    const replacement = await rescheduleAppointment(a.id, "2099-12-01", "12:00");
-    const data = await getDashboard();
-    expect(data.appointments.find((v) => v.id === a.id)?.status).toBe("cancelada");
-    expect(data.appointments.find((v) => v.id === replacement.id)?.time).toBe("12:00");
-  });
-  it("respeta los horarios semanales de cada Knight", async () => {
-    const service = services.find((s) => s.id === "classic");
-    if (!service) throw Error("Servicio faltante");
+  it("respeta horarios por Knight", () => {
+    const s = services.find((s) => s.id === "classic");
+    if (!s) throw Error("Falta servicio");
+    const data = availability();
     const date = "2099-12-02";
     const day = new Date(`${date}T12:00:00-06:00`).getUTCDay();
-    await saveWeeklyHours({ barberId: "ivan", day, open: 12, close: 18, enabled: true });
-    expect(availableTimes(service, "ivan", date)).not.toContain("10:00");
-    expect(availableTimes(service, "ivan", date)).toContain("12:00");
-    expect(availableTimes(service, "ivan", date)).not.toContain("17:30");
+    data.weeklyHours = [{ barberId: "ivan", day, open: 12, close: 18, enabled: true }];
+    expect(availableTimes(s, "ivan", date, data)).not.toContain("10:00");
+    expect(availableTimes(s, "ivan", date, data)).toContain("12:00");
+    expect(availableTimes(s, "ivan", date, data)).not.toContain("17:30");
   });
-  it("solo permite reseñas después de una cita completada", async () => {
-    const a = await bookAppointment("classic", "mateo", "2099-12-03", "10:00");
-    await expect(submitReview(a.id, 5, "Excelente corte")).rejects.toThrow();
-    await setAppointmentStatus(a.id, "completada", true);
-    await submitReview(a.id, 5, "Excelente corte");
-    expect((await getDashboard()).reviews[0]?.text).toBe("Excelente corte");
-    await expect(submitReview(a.id, 5, "Segunda reseña")).rejects.toThrow();
+  it("un bloqueo no permite citas que lo crucen", () => {
+    const s = services.find((s) => s.id === "vip");
+    if (!s) throw Error("Falta servicio");
+    const data = availability();
+    data.blocks.push({ id: "block", barberId: "mateo", date: "2099-11-28", time: "11:00" });
+    expect(availableTimes(s, "mateo", "2099-11-28", data)).not.toContain("10:00");
+    expect(availableTimes(s, "mateo", "2099-11-28", data)).toContain("11:30");
+  });
+  it("el perfil editable no permite roles ni sellos", () => {
+    const result = profileDataSchema.partial().parse({ name: "Jero", stamps: 100, role: "admin" });
+    expect(result).toEqual({ name: "Jero" });
+  });
+  it("rechaza redirecciones externas al entrar", () => {
+    expect(safeDestination("https://evil.example")).toBe("/mi-cuenta");
+    expect(safeDestination("//evil.example")).toBe("/mi-cuenta");
+    expect(safeDestination("/\\evil.example")).toBe("/mi-cuenta");
+    expect(safeDestination("/admin?tab=agenda")).toBe("/admin?tab=agenda");
+  });
+  it("valida la meta VIP y apertura antes de guardar", () => {
+    expect(settingsSchema.safeParse({ ...initialSettings, vipGoal: 0 }).success).toBe(false);
+    expect(settingsSchema.safeParse({ ...initialSettings, close: 10 }).success).toBe(false);
+    expect(settingsSchema.safeParse(initialSettings).success).toBe(true);
   });
 });

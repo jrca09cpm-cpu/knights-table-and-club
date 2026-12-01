@@ -123,26 +123,34 @@ export function ProductsPage() {
               <span>Total</span>
               <span className="text-primary">{money((product?.price ?? 0) * quantity)}</span>
             </div>
-            {!data.profile.signedIn ? <Button variant="gold" asChild><Link to="/auth" search={{ redirect: "/productos" }}>Inicia sesión para apartar</Link></Button> : <Button
-              variant="gold"
-              disabled={busy}
-              onClick={async () => {
-                if (!product) return;
-                setBusy(true);
-                try {
-                  await reserveProduct(product.id, quantity);
-                  await qc.invalidateQueries({ queryKey: ["dashboard"] });
-                  setReserved(true);
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "No se pudo apartar");
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              <ShoppingBag />
-              {busy ? "Apartando…" : "Confirmar apartado"}
-            </Button>}
+            {!data.profile.signedIn ? (
+              <Button variant="gold" asChild>
+                <Link to="/auth" search={{ redirect: "/productos" }}>
+                  Inicia sesión para apartar
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="gold"
+                disabled={busy}
+                onClick={async () => {
+                  if (!product) return;
+                  setBusy(true);
+                  try {
+                    await reserveProduct(product.id, quantity);
+                    await qc.invalidateQueries({ queryKey: ["dashboard"] });
+                    setReserved(true);
+                  } catch (e) {
+                    toast.error(e instanceof Error ? e.message : "No se pudo apartar");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                <ShoppingBag />
+                {busy ? "Apartando…" : "Confirmar apartado"}
+              </Button>
+            )}
           </>
         )}
       </Modal>
