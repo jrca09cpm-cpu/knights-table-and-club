@@ -54,7 +54,7 @@ function ResetPassword() {
               El enlace no es válido o ya venció. Solicita uno nuevo.
             </p>
             <Button variant="gold" asChild>
-              <Link to="/auth">Recuperar acceso</Link>
+              <Link to="/auth" search={{ redirect: "/mi-cuenta" }}>Recuperar acceso</Link>
             </Button>
           </div>
         ) : (

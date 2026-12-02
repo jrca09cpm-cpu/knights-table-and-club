@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth-provider";
@@ -30,14 +30,14 @@ export const Route = createFileRoute("/auth")({
 });
 function AuthPage() {
   const { user, ready } = useAuth();
-  const navigate = Route.useNavigate();
+  const router = useRouter();
   const search = Route.useSearch();
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState("");
   useEffect(() => {
-    if (ready && user) void navigate({ href: safeDestination(search.redirect), replace: true });
+    if (ready && user) void router.history.replace(safeDestination(search.redirect));
   }, [ready, user, search.redirect, navigate]);
   return (
     <Page>
@@ -122,7 +122,7 @@ function AuthPage() {
                   } else {
                     const r = await supabase.auth.signInWithPassword({ email, password });
                     if (r.error) throw r.error;
-                    await navigate({ href: safeDestination(search.redirect), replace: true });
+                    await router.history.replace(safeDestination(search.redirect));
                   }
                 } catch (e) {
                   setError(authError(e instanceof Error ? e.message : ""));
