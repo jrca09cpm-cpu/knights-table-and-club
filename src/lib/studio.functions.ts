@@ -152,7 +152,7 @@ const date = z.iso.date();
 const time = z.string().regex(/^(0[0-9]|1[0-9]|2[0-3]):(00|30)$/);
 export const bookStudioAppointment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       serviceId: z.string(),
       barberId: z.string(),
@@ -175,7 +175,7 @@ export const bookStudioAppointment = createServerFn({ method: "POST" })
   });
 export const changeStudioAppointment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({ id: z.uuid(), status: z.enum(["cancelada", "completada", "no asistió"]) }),
   )
   .handler(async ({ data, context }) => {
@@ -187,7 +187,7 @@ export const changeStudioAppointment = createServerFn({ method: "POST" })
   });
 export const reserveStudioProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ productId: z.string(), quantity: z.number().int().min(1).max(100) }))
+  .validator(z.object({ productId: z.string(), quantity: z.number().int().min(1).max(100) }))
   .handler(async ({ data, context }) => {
     const r = await context.supabase.rpc("reserve_knight_product", {
       _product: data.productId,
@@ -197,7 +197,7 @@ export const reserveStudioProduct = createServerFn({ method: "POST" })
   });
 export const updateStudioProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(profileDataSchema.partial())
+  .validator(profileDataSchema.partial())
   .handler(async ({ data, context }) => {
     const old = await context.supabase
       .from("profiles")
@@ -215,7 +215,7 @@ export const updateStudioProfile = createServerFn({ method: "POST" })
   });
 export const reviewStudioAppointment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       appointmentId: z.uuid(),
       stars: z.number().int().min(1).max(5),
@@ -232,14 +232,14 @@ export const reviewStudioAppointment = createServerFn({ method: "POST" })
   });
 export const likeStudioPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.string())
+  .validator(z.string())
   .handler(async ({ data, context }) => {
     const r = await context.supabase.rpc("like_knight_post", { _post: data });
     check(r.error);
   });
 export const manageStudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.discriminatedUnion("action", [
       z.object({ action: z.literal("saveService"), item: serviceSchema }),
       z.object({ action: z.literal("saveBarber"), item: barberSchema }),

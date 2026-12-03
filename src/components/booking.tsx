@@ -129,7 +129,7 @@ export function Booking({
             </div>
           </div>
         </div>
-        <div className="stat-grid">
+        <div className="stat-grid min-w-0">
           <div className="bento stat">
             <Star />
             <strong>4.9</strong>
@@ -140,10 +140,12 @@ export function Booking({
             <strong>{data.barbers.length}</strong>
             <small>KNIGHTS</small>
           </div>
-          <div className="bento stat">
+          <div className="bento stat min-w-0">
             <Clock />
-            <strong className="!text-xl">{status.label}</strong>
-            <small>{status.detail.toUpperCase()}</small>
+            <strong className="!text-lg sm:!text-xl !leading-tight break-words max-w-full">
+              {status.label}
+            </strong>
+            <small className="break-words max-w-full">{status.detail.toUpperCase()}</small>
           </div>
           <div className="bento stat">
             <MapPin />

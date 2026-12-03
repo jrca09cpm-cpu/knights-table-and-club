@@ -1,14 +1,17 @@
-import studio from "@/assets/studio.webp.asset.json";
-import tools from "@/assets/tools.webp.asset.json";
-import mateo from "@/assets/mateo.webp.asset.json";
-import diego from "@/assets/diego.webp.asset.json";
-import ivan from "@/assets/ivan.webp.asset.json";
-import wax from "@/assets/wax.webp.asset.json";
-import oil from "@/assets/oil.webp.asset.json";
-import shampoo from "@/assets/shampoo.webp.asset.json";
-import balm from "@/assets/balm.webp.asset.json";
-import fade from "@/assets/fade.webp.asset.json";
-import shave from "@/assets/shave.webp.asset.json";
+// Imágenes servidas desde public/images/. Para usar fotos reales, reemplaza
+// los archivos en esa carpeta conservando el mismo nombre.
+const asset = (name: string) => ({ url: `/images/${name}.webp` });
+const studio = asset("studio");
+const tools = asset("tools");
+const mateo = asset("mateo");
+const diego = asset("diego");
+const ivan = asset("ivan");
+const wax = asset("wax");
+const oil = asset("oil");
+const shampoo = asset("shampoo");
+const balm = asset("balm");
+const fade = asset("fade");
+const shave = asset("shave");
 export const images = { studio: studio.url, tools: tools.url };
 export type Service = {
   id: string;
