@@ -38,7 +38,7 @@ function AuthPage() {
   const [sent, setSent] = useState("");
   useEffect(() => {
     if (ready && user) void router.history.replace(safeDestination(search.redirect));
-  }, [ready, user, search.redirect, navigate]);
+  }, [ready, user, search.redirect, router]);
   return (
     <Page>
       <section className="max-w-md mx-auto py-8 sm:py-12">
