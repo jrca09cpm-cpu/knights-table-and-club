@@ -19,6 +19,14 @@ import {
   likeStudioPost,
   manageStudio,
 } from "./studio.functions";
+import {
+  getCashDesk,
+  processStudioPayment,
+  cashAction,
+  requestInvoice,
+  generateInvoice,
+} from "./cash.functions";
+import type { InvoiceInput, PaymentInput } from "./cash-model";
 export { canChangeAppointment, studioStatus, availableTimes } from "./knights-model";
 export const getDashboard = getPublicStudio;
 export const dashboardQuery = () =>
@@ -90,5 +98,33 @@ export function useStudioActions(data: Availability) {
     saveWeeklyHours: (hours: WeeklyHours) => manage({ data: { action: "hours", hours } }),
     submitReview: (appointmentId: string, stars: number, text: string) =>
       review({ data: { appointmentId, stars, text } }),
+  };
+}
+
+export const cashDeskQuery = (range: { from: string; to: string }) =>
+  queryOptions({
+    queryKey: ["cash", range.from, range.to],
+    queryFn: () => getCashDesk({ data: range }),
+    staleTime: 0,
+    retry: false,
+  });
+export function useCashActions() {
+  const pay = useServerFn(processStudioPayment);
+  const act = useServerFn(cashAction);
+  const invoice = useServerFn(requestInvoice);
+  const stamp = useServerFn(generateInvoice);
+  return {
+    charge: (input: PaymentInput) => pay({ data: input }),
+    openCash: (initial: number) => act({ data: { action: "open", initial } }),
+    closeCash: (counted: number, notes: string) =>
+      act({ data: { action: "close", counted, notes } }),
+    addMovement: (type: "ingreso" | "egreso", amount: number, reason: string) =>
+      act({ data: { action: "movement", type, amount, reason } }),
+    setCommission: (barberId: string, pct: number) =>
+      act({ data: { action: "commission", barberId, pct } }),
+    issueCoupon: (userId: string, kind: "corte_gratis" | "cumple", pct: number) =>
+      act({ data: { action: "coupon", userId, kind, pct } }),
+    requestInvoice: (input: InvoiceInput) => invoice({ data: input }),
+    generateInvoice: (id: string) => stamp({ data: { id } }),
   };
 }

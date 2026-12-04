@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database, Tables } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -108,15 +108,21 @@ export const getPrivateStudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<PrivateDashboard> => {
     const db = context.supabase;
-    const [own, role, appointments, reservations, ratings, likes] = await Promise.all([
+    const [own, role, appointments, reservations, ratings, likes, coupons] = await Promise.all([
       db.from("profiles").select("*").eq("id", context.userId).single(),
       db.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
       db.from("appointments").select("*").order("date", { ascending: false }).limit(1000),
-      db.from("reservations").select("id,product_id,quantity").limit(1000),
+      db.from("reservations").select("id,user_id,product_id,quantity").limit(1000),
       db.from("review_ratings").select("appointment_id"),
       db.from("post_likes").select("post_id"),
+      // Tabla nueva (aún fuera de types.ts); RLS ya limita a los cupones del usuario/admin.
+      (db as unknown as SupabaseClient)
+        .from("coupons")
+        .select("id,kind,discount_pct")
+        .eq("user_id", context.userId)
+        .is("used_at", null),
     ]);
-    for (const r of [own, role, appointments, reservations, ratings, likes]) check(r.error);
+    for (const r of [own, role, appointments, reservations, ratings, likes, coupons]) check(r.error);
     if (!own.data) throw new Error("Perfil no disponible");
     const clients = role.data
       ? await db.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000)
@@ -128,8 +134,14 @@ export const getPrivateStudio = createServerFn({ method: "POST" })
       isAdmin: role.data === true,
       clients: (clients?.data ?? []).map(profile),
       appointments: rows,
+      coupons: (coupons.data ?? []).map((c) => ({
+        id: String(c.id),
+        kind: c.kind === "cumple" ? ("cumple" as const) : ("corte_gratis" as const),
+        discountPct: Number(c.discount_pct),
+      })),
       reservations: (reservations.data ?? []).map((r) => ({
         id: r.id,
+        userId: r.user_id,
         productId: r.product_id,
         quantity: r.quantity,
       })),
@@ -175,9 +187,7 @@ export const bookStudioAppointment = createServerFn({ method: "POST" })
   });
 export const changeStudioAppointment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator(
-    z.object({ id: z.uuid(), status: z.enum(["cancelada", "completada", "no asistió"]) }),
-  )
+  .validator(z.object({ id: z.uuid(), status: z.enum(["cancelada", "completada", "no asistió"]) }))
   .handler(async ({ data, context }) => {
     const r = await context.supabase.rpc("change_knight_appointment", {
       _id: data.id,
@@ -299,15 +309,13 @@ export const manageStudio = createServerFn({ method: "POST" })
       case "hours":
         check(
           (
-            await db
-              .from("weekly_hours")
-              .upsert({
-                barber_id: data.hours.barberId,
-                day: data.hours.day,
-                open: data.hours.open,
-                close: data.hours.close,
-                enabled: data.hours.enabled,
-              })
+            await db.from("weekly_hours").upsert({
+              barber_id: data.hours.barberId,
+              day: data.hours.day,
+              open: data.hours.open,
+              close: data.hours.close,
+              enabled: data.hours.enabled,
+            })
           ).error,
         );
         break;

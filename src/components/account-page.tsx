@@ -99,15 +99,22 @@ export function AccountPage() {
       </div>
       <SectionHeading
         title="Mis cupones"
-        count={profile.stamps >= data.settings.vipGoal ? "1 ACTIVO" : "0 ACTIVOS"}
+        count={`${data.coupons.length} ${data.coupons.length === 1 ? "ACTIVO" : "ACTIVOS"}`}
       />
-      {profile.stamps >= data.settings.vipGoal ? (
-        <div className="bento p-5 flex justify-between items-center">
-          <div>
-            <Badge>CORTE GRATIS</Badge>
-            <p className="text-lg font-bold mt-3">KNIGHT-VIP</p>
-          </div>
-          <Gift className="text-primary" />
+      {data.coupons.length ? (
+        <div className="grid gap-3">
+          {data.coupons.map((c) => (
+            <div className="bento p-5 flex justify-between items-center" key={c.id}>
+              <div>
+                <Badge>{c.kind === "corte_gratis" ? "CORTE GRATIS" : `CUMPLEAÑOS ${c.discountPct}%`}</Badge>
+                <p className="text-lg font-bold mt-3">
+                  {c.kind === "corte_gratis" ? "KNIGHT-VIP" : "KNIGHT-BDAY"}
+                </p>
+                <p className="text-[10px] text-muted-foreground mt-1">Se aplica al pagar en caja.</p>
+              </div>
+              <Gift className="text-primary" />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="empty-state">

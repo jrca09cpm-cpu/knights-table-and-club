@@ -86,7 +86,8 @@ export type PrivateDashboard = {
   isAdmin: boolean;
   clients: Profile[];
   appointments: StudioAppointment[];
-  reservations: { id: string; productId: string; quantity: number }[];
+  reservations: { id: string; userId: string; productId: string; quantity: number }[];
+  coupons: { id: string; kind: "corte_gratis" | "cumple"; discountPct: number }[];
   ratedAppointments: string[];
   likedPosts: string[];
   notifications: string[];
@@ -110,6 +111,7 @@ export const guestDashboard: PrivateDashboard = {
   clients: [],
   appointments: [],
   reservations: [],
+  coupons: [],
   ratedAppointments: [],
   likedPosts: [],
   notifications: [],

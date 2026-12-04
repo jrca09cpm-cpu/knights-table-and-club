@@ -19,6 +19,7 @@ import {
   Check,
   ArrowLeft,
   LayoutDashboard,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { money } from "@/lib/api";
@@ -26,6 +27,7 @@ import type { Service, Barber, Product } from "@/data/catalog";
 import { Page, Badge, SectionHeading, Modal } from "./knights-ui";
 import { Button } from "./ui/button";
 import { WeeklySchedule } from "./weekly-schedule";
+import { CashDeskPanel } from "./cash-desk";
 export type AdminSearch = {
   tab?: string | undefined;
   period?: string | undefined;
@@ -35,6 +37,7 @@ export type AdminSearch = {
 const sections = [
   { id: "resumen", label: "Resumen", icon: LayoutDashboard },
   { id: "agenda", label: "Agenda del día", icon: CalendarDays },
+  { id: "caja", label: "Caja / Cobrar", icon: Wallet },
   { id: "reportes", label: "Historial y reportes", icon: TrendingUp },
   { id: "services", label: "Servicios", icon: Scissors },
   { id: "barbers", label: "Knights", icon: Users },
@@ -602,6 +605,8 @@ export function AdminPage({
                 Guardar ajustes
               </Button>
             </form>
+          ) : tab === "caja" ? (
+            <CashDeskPanel />
           ) : tab === "clientes" ? (
             <div className="grid gap-3">
               {data.clients.map((client) => (
